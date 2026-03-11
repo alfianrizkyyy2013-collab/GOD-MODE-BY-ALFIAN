@@ -1,0 +1,314 @@
+-- ================================================
+-- GodMode GUI v2 - BY ALFIAN
+-- FIX: Kebal laser & semua damage, tombol Alfian bisa buka GUI
+-- Letakkan di: StarterPlayer > StarterPlayerScripts
+-- ================================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+-- ================================================
+-- STATE
+-- ================================================
+local godModeActive = false
+
+-- ================================================
+-- BUAT GUI
+-- ================================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "GodModeGUI_v2"
+gui.ResetOnSpawn = false
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.IgnoreGuiInset = true
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- ================================================
+-- TOMBOL "ALFIAN" (DRAGGABLE)
+-- ================================================
+local alfianBtn = Instance.new("TextButton")
+alfianBtn.Size = UDim2.new(0, 90, 0, 34)
+alfianBtn.Position = UDim2.new(0, 20, 0, 20)
+alfianBtn.BackgroundColor3 = Color3.fromRGB(0, 130, 220)
+alfianBtn.BorderSizePixel = 0
+alfianBtn.Text = "ALFIAN"
+alfianBtn.TextColor3 = Color3.new(1, 1, 1)
+alfianBtn.TextSize = 14
+alfianBtn.Font = Enum.Font.GothamBold
+alfianBtn.Visible = false
+alfianBtn.ZIndex = 20
+alfianBtn.Active = true
+alfianBtn.Parent = gui
+Instance.new("UICorner", alfianBtn).CornerRadius = UDim.new(0, 8)
+local s1 = Instance.new("UIStroke", alfianBtn)
+s1.Color = Color3.fromRGB(0, 200, 255)
+s1.Thickness = 1.5
+
+-- Drag tombol ALFIAN
+local alfianDragging = false
+local alfianDragStart = nil
+local alfianStartPos = nil
+local movedDistance = 0
+
+alfianBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or
+       input.UserInputType == Enum.UserInputType.Touch then
+        alfianDragging = true
+        movedDistance = 0
+        alfianDragStart = input.Position
+        alfianStartPos = alfianBtn.Position
+    end
+end)
+
+alfianBtn.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or
+       input.UserInputType == Enum.UserInputType.Touch then
+        alfianDragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if alfianDragging and alfianDragStart and alfianStartPos then
+        if input.UserInputType == Enum.UserInputType.MouseMovement or
+           input.UserInputType == Enum.UserInputType.Touch then
+            local delta = input.Position - alfianDragStart
+            movedDistance = delta.Magnitude
+            alfianBtn.Position = UDim2.new(
+                alfianStartPos.X.Scale,
+                alfianStartPos.X.Offset + delta.X,
+                alfianStartPos.Y.Scale,
+                alfianStartPos.Y.Offset + delta.Y
+            )
+        end
+    end
+end)
+
+-- Buka GUI hanya jika tidak sedang drag (klik biasa)
+alfianBtn.MouseButton1Click:Connect(function()
+    if movedDistance < 10 then
+        alfianBtn.Visible = false
+        gui.MainFrame.Visible = true
+    end
+end)
+
+-- ================================================
+-- MAIN FRAME
+-- ================================================
+local frame = Instance.new("Frame")
+frame.Name = "MainFrame"
+frame.Size = UDim2.new(0, 270, 0, 210)
+frame.Position = UDim2.new(0.5, -135, 0.4, -105)
+frame.BackgroundColor3 = Color3.fromRGB(12, 12, 22)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+local mainStroke = Instance.new("UIStroke", frame)
+mainStroke.Color = Color3.fromRGB(0, 200, 255)
+mainStroke.Thickness = 2
+
+-- Header
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 45)
+header.BackgroundColor3 = Color3.fromRGB(0, 120, 210)
+header.BorderSizePixel = 0
+header.Parent = frame
+Instance.new("UICorner", header).CornerRadius = UDim.new(0, 12)
+
+local titleLbl = Instance.new("TextLabel")
+titleLbl.Size = UDim2.new(1, -55, 1, 0)
+titleLbl.Position = UDim2.new(0, 15, 0, 0)
+titleLbl.BackgroundTransparency = 1
+titleLbl.Text = "🛡️ ALFIAN - God Mode"
+titleLbl.TextColor3 = Color3.new(1,1,1)
+titleLbl.TextSize = 15
+titleLbl.Font = Enum.Font.GothamBold
+titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+titleLbl.Parent = header
+
+-- Tombol X
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -38, 0.5, -15)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.TextSize = 14
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.ZIndex = 10
+closeBtn.Parent = header
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+closeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+    alfianBtn.Visible = true
+end)
+
+-- Status Label
+local statusLbl = Instance.new("TextLabel")
+statusLbl.Size = UDim2.new(1, -20, 0, 30)
+statusLbl.Position = UDim2.new(0, 10, 0, 55)
+statusLbl.BackgroundTransparency = 1
+statusLbl.Text = "Status: OFF"
+statusLbl.TextColor3 = Color3.fromRGB(255, 80, 80)
+statusLbl.TextSize = 16
+statusLbl.Font = Enum.Font.GothamBold
+statusLbl.TextXAlignment = Enum.TextXAlignment.Center
+statusLbl.Parent = frame
+
+-- Indikator bulat
+local indicator = Instance.new("Frame")
+indicator.Size = UDim2.new(0, 18, 0, 18)
+indicator.Position = UDim2.new(0.5, -9, 0, 92)
+indicator.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+indicator.BorderSizePixel = 0
+indicator.Parent = frame
+Instance.new("UICorner", indicator).CornerRadius = UDim.new(1, 0)
+
+-- Tombol ON
+local btnOn = Instance.new("TextButton")
+btnOn.Size = UDim2.new(0.42, 0, 0, 48)
+btnOn.Position = UDim2.new(0, 10, 0, 122)
+btnOn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+btnOn.BorderSizePixel = 0
+btnOn.Text = "🟢 ON"
+btnOn.TextColor3 = Color3.fromRGB(150,150,150)
+btnOn.TextSize = 16
+btnOn.Font = Enum.Font.GothamBold
+btnOn.Parent = frame
+Instance.new("UICorner", btnOn).CornerRadius = UDim.new(0, 10)
+
+-- Tombol OFF
+local btnOff = Instance.new("TextButton")
+btnOff.Size = UDim2.new(0.42, 0, 0, 48)
+btnOff.Position = UDim2.new(0.54, 4, 0, 122)
+btnOff.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+btnOff.BorderSizePixel = 0
+btnOff.Text = "🔴 OFF"
+btnOff.TextColor3 = Color3.new(1,1,1)
+btnOff.TextSize = 16
+btnOff.Font = Enum.Font.GothamBold
+btnOff.Parent = frame
+Instance.new("UICorner", btnOff).CornerRadius = UDim.new(0, 10)
+
+-- Info
+local infoLbl = Instance.new("TextLabel")
+infoLbl.Size = UDim2.new(1, -20, 0, 22)
+infoLbl.Position = UDim2.new(0, 10, 0, 178)
+infoLbl.BackgroundTransparency = 1
+infoLbl.Text = "Tekan X untuk tutup GUI"
+infoLbl.TextColor3 = Color3.fromRGB(100, 100, 140)
+infoLbl.TextSize = 11
+infoLbl.Font = Enum.Font.Gotham
+infoLbl.TextXAlignment = Enum.TextXAlignment.Center
+infoLbl.Parent = frame
+
+-- ================================================
+-- UPDATE TAMPILAN
+-- ================================================
+local function updateDisplay()
+    if godModeActive then
+        statusLbl.Text = "Status: GOD MODE ON ⚡"
+        statusLbl.TextColor3 = Color3.fromRGB(0, 255, 120)
+        indicator.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+        btnOn.BackgroundColor3 = Color3.fromRGB(30, 200, 70)
+        btnOn.TextColor3 = Color3.new(1,1,1)
+        btnOff.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+        btnOff.TextColor3 = Color3.fromRGB(150,150,150)
+        mainStroke.Color = Color3.fromRGB(0, 255, 120)
+    else
+        statusLbl.Text = "Status: OFF"
+        statusLbl.TextColor3 = Color3.fromRGB(255, 80, 80)
+        indicator.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        btnOn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+        btnOn.TextColor3 = Color3.fromRGB(150,150,150)
+        btnOff.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        btnOff.TextColor3 = Color3.new(1,1,1)
+        mainStroke.Color = Color3.fromRGB(0, 200, 255)
+    end
+end
+
+-- ================================================
+-- TOMBOL ON / OFF
+-- ================================================
+btnOn.MouseButton1Click:Connect(function()
+    godModeActive = true
+    updateDisplay()
+end)
+
+btnOff.MouseButton1Click:Connect(function()
+    godModeActive = false
+    updateDisplay()
+end)
+
+-- ================================================
+-- HEARTBEAT - INTI FIX LASER & SEMUA DAMAGE
+-- Cara kerja: tiap frame, jika HP < max -> langsung pulihkan
+-- Ini mengatasi laser, tool, explosion, void, dll
+-- ================================================
+RunService.Heartbeat:Connect(function()
+    if not godModeActive then return end
+
+    local char = player.Character
+    if not char then return end
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    if not hum then return end
+
+    -- Pulihkan HP setiap frame (mengatasi laser & damage cepat)
+    if hum.Health <= 0 then
+        -- Jika sudah mati, respawn paksa dengan HP penuh
+        hum.Health = hum.MaxHealth
+    elseif hum.Health < hum.MaxHealth then
+        hum.Health = hum.MaxHealth
+    end
+
+    -- Block agar tidak bisa mati (MaxHealth & Health dijaga)
+    hum.MaxHealth = 100
+    hum.Health = 100
+end)
+
+-- ================================================
+-- KONEKSI HealthChanged - double protection
+-- ================================================
+local healthConn = nil
+
+local function connectHealth(char)
+    local hum = char:WaitForChild("Humanoid")
+
+    -- Pastikan tidak ada koneksi lama
+    if healthConn then
+        healthConn:Disconnect()
+        healthConn = nil
+    end
+
+    healthConn = hum.HealthChanged:Connect(function(newHealth)
+        if godModeActive and newHealth < hum.MaxHealth then
+            task.defer(function()
+                if godModeActive and hum and hum.Parent then
+                    hum.Health = hum.MaxHealth
+                end
+            end)
+        end
+    end)
+end
+
+-- ================================================
+-- AUTO APPLY SAAT RESPAWN
+-- ================================================
+player.CharacterAdded:Connect(function(char)
+    task.wait(0.1)
+    connectHealth(char)
+end)
+
+if player.Character then
+    connectHealth(player.Character)
+end
+
+updateDisplay()
+print("[GodMode v2] Loaded! By ALFIAN - Laser fix aktif")
